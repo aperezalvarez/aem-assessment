@@ -1,7 +1,11 @@
 /filters {
-    /0001 { /type "allow" /method "GET" /url "/content/*" }
-    /0010 { /type "allow" /url "/etc.clientlibs/*" }
-    /0020 { /type "allow" /url "/bin/*" }
-    /0030 { /type "allow" /url "/libs/granite/csrf/token.json" }
+    /0001 { /type "deny" /glob "*" }
+    /0010 { /type "allow" /method "GET" /url "/content/assessment/*" }
+    /0020 { /type "allow" /method "GET" /url "/etc.clientlibs/*" }
+    /0030 { /type "allow" /method "GET" /url "/libs/granite/csrf/token.json" }
+    /0040 { /type "deny" /url "/content/assessment/*.infinity.json" }
+    /0050 { /type "deny" /url "/content/assessment/*.tidy.json" }
+    /0060 { /type "deny" /url "/content/assessment/*.sysview.xml" }
+    /0070 { /type "deny" /url "/content/assessment/*.docview.json" }
+    /0080 { /type "deny" /url "/content/assessment/*.-1.json" }
 }
-

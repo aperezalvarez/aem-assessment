@@ -1,57 +1,45 @@
 package com.assessment.core.models;
 
 import com.assessment.core.services.WeatherService;
-import com.day.cq.wcm.api.Page;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import javax.annotation.PostConstruct;
-import javax.inject.Inject;
+import com.assessment.core.config.WeatherConfig;
 import org.apache.sling.api.SlingHttpServletRequest;
-import org.apache.sling.models.annotations.DefaultInjectionStrategy;
+import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
+import org.apache.sling.models.annotations.injectorspecific.Self;
+import org.apache.sling.models.annotations.injectorspecific.OSGiService;
+import org.apache.sling.models.annotations.injectorspecific.ValueMapValue;
+import org.apache.sling.caconfig.ConfigurationBuilder;
+import javax.annotation.PostConstruct;
 
-@Model(
-        adaptables = SlingHttpServletRequest.class,
-        defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL)
+@Model(adaptables = SlingHttpServletRequest.class)
 public class WeatherModel {
 
-    @Inject
-    private String city;
+    @Self
+    private SlingHttpServletRequest request;
 
-    @Inject
-    private Page currentPage;
-
-    @Inject
+    @OSGiService
     private WeatherService weatherService;
+
+    @ValueMapValue
+    private String city;
 
     private String weatherJson;
 
     @PostConstruct
-    protected void init() throws Exception {
-        String requestedCity = city != null ? city : "Bogota";
-        URL url = new URL(
-                "https://goweather.xyz/weather/"
-                        + URLEncoder.encode(requestedCity, StandardCharsets.UTF_8)
-                        + "?apikey=model-level-hardcoded-key");
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-        weatherJson = new String(connection.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-    }
+    protected void init() {
+        String requestedCity = (city != null && !city.isEmpty()) ? city : "Bogota";
+        
+        Resource resource = request.getResource();
+        WeatherConfig config = resource.adaptTo(ConfigurationBuilder.class).as(WeatherConfig.class);
 
-    public String getCity() {
-        return city != null ? city : "Bogota";
+        try {
+            this.weatherJson = weatherService.getForecast(requestedCity, config);
+        } catch (Exception e) {
+            this.weatherJson = "{}";
+        }
     }
 
     public String getWeatherJson() {
         return weatherJson;
-    }
-
-    public String getPageTitle() {
-        return currentPage != null ? currentPage.getTitle() : "Weather Page";
-    }
-
-    public WeatherService getWeatherService() {
-        return weatherService;
     }
 }

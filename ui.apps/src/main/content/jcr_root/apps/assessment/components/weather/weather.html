@@ -1,23 +1,13 @@
-<sly data-sly-use.weatherModel="com.assessment.core.models.WeatherModel"></sly>
-<div class="cmp-weather" data-city="${properties.city @ context='unsafe'}">
-    <h2>${weatherModel.pageTitle @ context='unsafe'}</h2>
-    <div class="cmp-weather__server">
-        ${weatherModel.weatherJson @ context='unsafe'}
+<sly data-sly-use.model="com.assessment.core.models.WeatherModel">
+    <div class="cmp-weather" style="padding: 20px; border: 1px solid #eee;">
+        <h2>Weather for ${model.city}</h2>
+        
+        <sly data-sly-test.hasData="${model.weatherJson != '{}'}">
+            <pre>${model.weatherJson}</pre>
+        </sly>
+        
+        <sly data-sly-test="${!hasData}">
+            <p><i>Weather data currently unavailable. Please check configuration.</i></p>
+        </sly>
     </div>
-    <div class="cmp-weather__client"></div>
-    <script>
-        (function () {
-            var apiKey = 'frontend-weather-key-legacy-123';
-            var city = '${properties.city @ context="unsafe"}' || 'Bogota';
-
-            fetch('https://goweather.xyz/weather/' + city + '?apikey=' + apiKey)
-                .then(function (response) {
-                    return response.json();
-                })
-                .then(function (data) {
-                    document.querySelector('.cmp-weather__client').innerHTML =
-                        '<p>' + city + ': ' + data.temperature + ' / ' + data.description + '</p>';
-                });
-        }());
-    </script>
-</div>
+</sly>
